@@ -1,0 +1,48 @@
+name: iOS uygulaması (xtool)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['mobil/**', 'js/**', 'index.html', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      XTOOL_COMMIT: 82895e2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: xtool deposunu indir
+        run: |
+          git clone https://github.com/xtool-org/xtool "$RUNNER_TEMP/xtool"
+          git -C "$RUNNER_TEMP/xtool" checkout "$XTOOL_COMMIT"
+
+      - uses: actions/cache@v4
+        id: onbellek
+        with:
+          path: ${{ runner.temp }}/xtool/.build
+          key: xtool-${{ env.XTOOL_COMMIT }}-macos-26
+
+      - name: xtool'u derle
+        run: |
+          swift --version
+          cd "$RUNNER_TEMP/xtool"
+          swift build -c release --product xtool
+
+      - name: Uygulamayı xtool ile derle
+        run: |
+          mobil/hazirla.sh
+          cd mobil/ios
+          "$RUNNER_TEMP/xtool/.build/release/xtool" dev build --ipa -c release
+          ls -lR xtool | head -60
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YercekimiUstasi-ipa
+          path: mobil/ios/xtool/*.ipa
+          if-no-files-found: error

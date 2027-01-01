@@ -30,7 +30,7 @@ const user={id:async()=>(await session()).id,profiles:async ids=>Object.fromEntr
 if(on)window.claude={use:async n=>n==='db'?db:n==='user'?user:null};
 
 /* küçük pencere: metin kutusu ve iki düğme */
-function box({title,note,value='',area,ok,onOk,link}){const bg=document.createElement('div');bg.style.cssText='position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9;font-family:Outfit,system-ui,sans-serif';
+function box({title,note,value='',area,ok,onOk,link}){const bg=document.createElement('div');bg.id='kutu';bg.style.cssText='position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9;font-family:Outfit,system-ui,sans-serif';
  bg.innerHTML='<div style="background:#fffaf5;color:#47294a;border-radius:24px;padding:20px;width:min(86vw,340px);box-sizing:border-box"><h2 style="margin:0 0 8px;font-size:20px"></h2><p style="margin:0 0 12px;font-size:14px;opacity:.75"></p><div></div><p style="color:#d9503f;font-size:13px;margin:8px 0;min-height:16px"></p><div style="display:flex;gap:10px"></div></div>';
  const card=bg.firstChild,[h,p,slot,err,row]=card.children,input=document.createElement(area?'textarea':'input');h.textContent=title;p.textContent=note;input.value=value;
  input.style.cssText='width:100%;box-sizing:border-box;font:16px Outfit,system-ui;padding:10px;border:2px solid #e39c9b;border-radius:12px;color:#47294a;background:#fff;user-select:text;-webkit-user-select:text'+(area?';height:110px;font-size:12px':'');slot.append(input);
@@ -53,4 +53,9 @@ function decode(code){const c=code.replace(/\s/g,'');if(!c.startsWith('YU1.'))re
 const exportBox=()=>box({title:'İlerleme kodun',note:'Kodun tamamını kopyala, yeni adreste "Kod ile yükle" kutusuna yapıştır.',value:encode(),area:true,ok:'Kopyala',onOk:async(v,el)=>{el.select();try{await navigator.clipboard.writeText(v)}catch(e){if(!document.execCommand('copy'))return 'Elle seçip kopyala'}}});
 const importBox=()=>box({title:'Kod ile yükle',note:'Yıldızların ve topların buradakilerle birleşir.',area:true,ok:'Yükle',onOk:v=>{const d=decode(v);if(!d)return 'Kod geçersiz ya da eksik';const coins=Math.max(S.coins,+d.coins||0),cur=d.cur;merge(d);S.coins=coins;if(cur)S.cur=cur;persist();say('İlerlemen yüklendi')}});
 const publicBox=()=>box({title:'Herkesin sıralaması',note:'Herkese açık sürüm ayrı bir adreste. Orada yarışmak için önce Ayarlar > Kodu al ile ilerlemeni kopyala, sonra o adreste Kod ile yükle.',link:'https://sukruklnc042-beep.github.io/yercekimi-ustasi/'});
+/* Android geri tuşu: bir adım geri gidildiyse true */
+window.onAndroidBack=()=>{const k=document.getElementById('kutu');if(k){k.remove();return true}
+ if(gift){gift=null;return true}if(sheet){sheet=false;return true}
+ if(screen==='play'){if(G.done)go('menu');else if(intro)intro=null;else paused=!paused;return true}
+ if(screen!=='menu'&&screen!=='cover'){go('menu');return true}return false};
 return{on,publicBox,askName,exportBox,importBox,encode,decode,name:()=>myName}})();
