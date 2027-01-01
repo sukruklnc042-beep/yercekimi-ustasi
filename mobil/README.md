@@ -8,6 +8,6 @@
 Her Play güncellemesinde `versionCode` artırılmalı.
 
 ## iOS
-`.github/workflows/ios.yml` xtool'u kaynak koddan derleyip imzasız bir IPA üretir
+`.github/workflows/ios.yml` xtool'un yayımlanmış sürümüyle imzasız bir IPA üretir
 (GitHub'da Actions sekmesi). iPhone'a kurmak için kendi Apple kimliğinle imzalaman gerekir:
 `xtool install YercekimiUstasi.ipa`.

@@ -12,33 +12,23 @@ jobs:
   ipa:
     runs-on: macos-26-intel
     timeout-minutes: 60
-    env:
-      XTOOL_COMMIT: '82895e2'
     steps:
       - uses: actions/checkout@v4
 
-      - name: xtool deposunu indir
+      # xtool deposunun yayımlanmış sürümü (kaynaktan derlemek bu makinedekinden yeni Swift istiyor)
+      - name: xtool'u indir
         run: |
-          git clone https://github.com/xtool-org/xtool "$RUNNER_TEMP/xtool"
-          git -C "$RUNNER_TEMP/xtool" checkout "$XTOOL_COMMIT"
-
-      - uses: actions/cache@v4
-        id: onbellek
-        with:
-          path: ${{ runner.temp }}/xtool/.build
-          key: xtool-${{ env.XTOOL_COMMIT }}-macos-26-intel
-
-      - name: xtool'u derle
-        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL -o xtool.zip https://github.com/xtool-org/xtool/releases/download/1.27.0/xtool.app.zip
+          ditto -x -k xtool.zip .
           swift --version
-          cd "$RUNNER_TEMP/xtool"
-          swift build -c release --product xtool
+          xtool.app/Contents/Resources/bin/xtool --help || find xtool.app -type f -name 'xtool*'
 
       - name: Uygulamayı xtool ile derle
         run: |
           mobil/hazirla.sh
           cd mobil/ios
-          "$RUNNER_TEMP/xtool/.build/release/xtool" dev build --ipa -c release
+          "$RUNNER_TEMP/xtool.app/Contents/Resources/bin/xtool" dev build --ipa -c release
           ls -lR xtool | head -60
 
       - uses: actions/upload-artifact@v4
