@@ -1,0 +1,6 @@
+version: 1
+bundleID: com.yercekimiustasi.oyun
+infoPath: Info.plist
+iconPath: simge.png
+resources:
+  - www

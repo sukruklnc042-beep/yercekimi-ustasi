@@ -1,0 +1,10 @@
+<resources>
+    <color name="sky">#F8EBDF</color>
+    <color name="icon_bg">#F3DCCF</color>
+    <style name="Oyun" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:statusBarColor">@color/sky</item>
+        <item name="android:navigationBarColor">@color/sky</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

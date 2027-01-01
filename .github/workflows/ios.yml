@@ -1,0 +1,48 @@
+name: iOS uygulaması (xtool)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['mobil/**', 'js/**', 'index.html', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # xtool deposunun yayımlanmış sürümü (kaynaktan derlemek bu makinedekinden yeni Swift istiyor)
+      - name: xtool'u indir
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL -o xtool.zip https://github.com/xtool-org/xtool/releases/download/1.27.0/xtool.app.zip
+          ditto -x -k xtool.zip .
+          swift --version
+          xtool.app/Contents/Resources/bin/xtool --help || find xtool.app -type f -name 'xtool*'
+
+      - name: Uygulamayı xtool ile derle
+        run: |
+          mobil/hazirla.sh
+          cd mobil/ios
+          "$RUNNER_TEMP/xtool.app/Contents/Resources/bin/xtool" dev build --ipa -c release
+
+      - name: IPA içeriğini kontrol et
+        run: |
+          cd mobil/ios/xtool
+          unzip -q *.ipa -d "$RUNNER_TEMP/ipa"
+          app=$(echo "$RUNNER_TEMP"/ipa/Payload/*.app)
+          for f in index.html js/web.js js/bolumler.js; do cmp "$app/www/$f" "../www/$f" && echo "KONTROL ayni: $f"; done
+          echo "KONTROL dosya sayisi: $(find "$app/www" -type f | wc -l)"
+          file "$app/YercekimiUstasi" | sed 's/^/KONTROL /'
+          plutil -p "$app/Info.plist" | sed 's/^/KONTROL /'
+          ls "$app" | sed 's/^/KONTROL app: /'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YercekimiUstasi-ipa
+          path: mobil/ios/xtool/*.ipa
+          if-no-files-found: error

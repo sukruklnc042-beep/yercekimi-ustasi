@@ -1,0 +1,9 @@
+mobil/android/app/src/main/assets/
+mobil/android/.gradle/
+mobil/android/**/build/
+mobil/android/local.properties
+mobil/android/keystore.properties
+mobil/android/*.jks
+mobil/ios/www/
+mobil/ios/.build/
+mobil/ios/xtool/
