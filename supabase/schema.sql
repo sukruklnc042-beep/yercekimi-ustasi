@@ -64,3 +64,25 @@ grant insert, update on public.players to authenticated;
 grant select, insert, update on public.saves to authenticated;
 create index if not exists players_stars on public.players (stars desc) where name is not null;
 create index if not exists players_week on public.players (week, week_stars desc) where name is not null;
+
+-- Uygunsuz ad bildirimleri (yalnızca panelden okunur)
+create table if not exists public.reports (
+  id bigint generated always as identity primary key,
+  reporter uuid not null default auth.uid() references auth.users on delete cascade,
+  target uuid not null,
+  name text not null check (char_length(name) <= 32),
+  created_at timestamptz not null default now(),
+  unique (reporter, target)
+);
+alter table public.reports enable row level security;
+drop policy if exists "bildirim ekler" on public.reports;
+create policy "bildirim ekler" on public.reports for insert to authenticated with check ((select auth.uid()) = reporter);
+revoke all on public.reports from anon, authenticated;
+grant insert on public.reports to authenticated;
+
+-- Oyuncu kendi hesabını ve ona bağlı her şeyi siler
+create or replace function public.delete_me() returns void language sql security definer set search_path = '' as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke all on function public.delete_me() from public, anon;
+grant execute on function public.delete_me() to authenticated;

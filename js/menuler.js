@@ -92,8 +92,9 @@ function drawSettings(){background();back();panel(100,56,160,38,14);txt('Ayarlar
  btn(40,358,280,40,`Müzik: ${S.music?'Açık':'Kapalı'}`,()=>{S.music=!S.music;persist()},'neutral',15);
  btn(40,408,280,40,`Telefonu eğerek oynama: ${S.tilt?'Açık':'Kapalı'}`,()=>{if(S.tilt){S.tilt=false;persist()}else enableTilt()},S.tilt?'selected':'neutral',14);
  btn(40,458,280,40,`Döndürme hızı: ${sensName()}`,nextSens,'neutral',15);
- panel(30,510,300,56,14);txt(`Bölüm: ${[...S.stars].filter(c=>c>'0').length}/${TOTAL} · Yıldız: ${totalStars()}/${TOTAL*3}`,180,528,12,th().pin);txt(cloudText(),180,548,12,th().pink,'center',284);
- btn(40,576,136,40,'Kodu al',WEB.exportBox,'neutral',14);btn(184,576,136,40,'Kod ile yükle',WEB.importBox,'neutral',14)}
+ panel(30,504,300,46,14);txt(`Bölüm: ${[...S.stars].filter(c=>c>'0').length}/${TOTAL} · Yıldız: ${totalStars()}/${TOTAL*3}`,180,519,12,th().pin);txt(cloudText(),180,537,11,th().pink,'center',284);
+ btn(40,556,136,36,'Kodu al',WEB.exportBox,'neutral',14);btn(184,556,136,36,'Kod ile yükle',WEB.importBox,'neutral',14);
+ btn(40,598,136,36,'Gizlilik ve KVKK',WEB.privacyBox,'neutral',12);btn(184,598,136,36,'Verilerimi sil',WEB.deleteBox,'neutral',13)}
 function drawEvent(){const t=th(),e=curEvent(),w=weekState();background();back();coinsBar();
  panel(30,60,300,78,18);txt('HAFTALIK ETKİNLİK',180,77,12,t.pink);txt(e.name,180,100,23,t.pin,'center',280);txt(`${e.desc} · ${daysLeft()} gün kaldı`,180,124,11,t.pink);
  panel(40,152,280,150,20);drawBall(e.ball,180,218,36,Math.sin(time*.03)*.3);txt(BALLS[e.ball][0],180,270,17,t.pin);txt(S.balls.includes(e.ball)?'✓ Koleksiyonunda':'10 bölümü bitir, bu top senin olsun',180,290,11,t.pink);
