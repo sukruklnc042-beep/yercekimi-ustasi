@@ -29,7 +29,17 @@ jobs:
           mobil/hazirla.sh
           cd mobil/ios
           "$RUNNER_TEMP/xtool.app/Contents/Resources/bin/xtool" dev build --ipa -c release
-          ls -lR xtool | head -60
+
+      - name: IPA içeriğini kontrol et
+        run: |
+          cd mobil/ios/xtool
+          unzip -q *.ipa -d "$RUNNER_TEMP/ipa"
+          app=$(echo "$RUNNER_TEMP"/ipa/Payload/*.app)
+          for f in index.html js/web.js js/bolumler.js; do cmp "$app/www/$f" "../www/$f" && echo "KONTROL ayni: $f"; done
+          echo "KONTROL dosya sayisi: $(find "$app/www" -type f | wc -l)"
+          file "$app/YercekimiUstasi" | sed 's/^/KONTROL /'
+          plutil -p "$app/Info.plist" | sed 's/^/KONTROL /'
+          ls "$app" | sed 's/^/KONTROL app: /'
 
       - uses: actions/upload-artifact@v4
         with:
