@@ -30,16 +30,18 @@ const user={id:async()=>(await session()).id,profiles:async ids=>Object.fromEntr
 if(on)window.claude={use:async n=>n==='db'?db:n==='user'?user:null};
 
 /* küçük pencere: metin kutusu ve iki düğme */
-function box({title,note,value='',area,ok,onOk}){const bg=document.createElement('div');bg.style.cssText='position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9;font-family:Outfit,system-ui,sans-serif';
+function box({title,note,value='',area,ok,onOk,link}){const bg=document.createElement('div');bg.style.cssText='position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9;font-family:Outfit,system-ui,sans-serif';
  bg.innerHTML='<div style="background:#fffaf5;color:#47294a;border-radius:24px;padding:20px;width:min(86vw,340px);box-sizing:border-box"><h2 style="margin:0 0 8px;font-size:20px"></h2><p style="margin:0 0 12px;font-size:14px;opacity:.75"></p><div></div><p style="color:#d9503f;font-size:13px;margin:8px 0;min-height:16px"></p><div style="display:flex;gap:10px"></div></div>';
  const card=bg.firstChild,[h,p,slot,err,row]=card.children,input=document.createElement(area?'textarea':'input');h.textContent=title;p.textContent=note;input.value=value;
  input.style.cssText='width:100%;box-sizing:border-box;font:16px Outfit,system-ui;padding:10px;border:2px solid #e39c9b;border-radius:12px;color:#47294a;background:#fff;user-select:text;-webkit-user-select:text'+(area?';height:110px;font-size:12px':'');slot.append(input);
+ if(link){input.remove();const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=link.replace('https://','');a.style.cssText='display:block;word-break:break-all;color:#d9503f;font-weight:600;user-select:text;-webkit-user-select:text';slot.append(a)}
  const button=(label,main,fn)=>{const b=document.createElement('button');b.textContent=label;b.style.cssText=`flex:1;padding:12px;border:0;border-radius:14px;font:600 15px Outfit,system-ui;background:${main?'#47294a':'#f1e4de'};color:${main?'#fff':'#47294a'}`;b.onclick=fn;row.append(b)};
  button('Kapat',false,()=>bg.remove());if(ok)button(ok,true,async()=>{err.textContent='';const m=await onOk(input.value,input);if(m)err.textContent=m;else bg.remove()});
  for(const n of['pointerdown','keydown'])bg.addEventListener(n,e=>e.stopPropagation());
  document.body.append(bg);input.focus();if(value)input.select()}
 
-const askName=done=>box({title:'Sıralamadaki adın',note:'2-16 karakter. Herkes görecek; gerçek adını yazmak zorunda değilsin.',value:myName,ok:'Kaydet',onOk:async v=>{v=v.trim();if(v.length<2||v.length>16)return 'Ad 2-16 karakter olmalı';
+const askName=done=>box({title:'Sıralamadaki adın',note:'2-16 karakter. Herkes görecek; gerçek adını yazmak zorunda değilsin.',value:on?myName:S.nick,ok:'Kaydet',onOk:async v=>{v=v.replace(/[<>\x00-\x1f]/g,'').trim();if(v.length<2||v.length>16)return 'Ad 2-16 karakter olmalı';
+ if(!on){S.nick=v;persist();await postScore();done?.();return}
  try{const s=await session(),e=rankScore();await upsert('players',{id:s.id,name:v,stars:e.s,levels:e.n,ball:e.b});myName=v;done?.()}catch(e){return /uygunsuz/.test(e.message)?'Bu ad uygun değil':'Kaydedilemedi, tekrar dene'}}});
 
 /* ilerleme taşıma: kayıt bir metin koduna çevrilir */
@@ -50,4 +52,5 @@ function decode(code){const c=code.replace(/\s/g,'');if(!c.startsWith('YU1.'))re
   const clean={};for(const k in S){const v=d[k];if(v===undefined)continue;if(S[k]===null?typeof v==='object':typeof v===typeof S[k]&&Array.isArray(v)===Array.isArray(S[k]))clean[k]=v}return clean}catch(e){return null}}
 const exportBox=()=>box({title:'İlerleme kodun',note:'Kodun tamamını kopyala, yeni adreste "Kod ile yükle" kutusuna yapıştır.',value:encode(),area:true,ok:'Kopyala',onOk:async(v,el)=>{el.select();try{await navigator.clipboard.writeText(v)}catch(e){if(!document.execCommand('copy'))return 'Elle seçip kopyala'}}});
 const importBox=()=>box({title:'Kod ile yükle',note:'Yıldızların ve topların buradakilerle birleşir.',area:true,ok:'Yükle',onOk:v=>{const d=decode(v);if(!d)return 'Kod geçersiz ya da eksik';const coins=Math.max(S.coins,+d.coins||0),cur=d.cur;merge(d);S.coins=coins;if(cur)S.cur=cur;persist();say('İlerlemen yüklendi')}});
-return{on,askName,exportBox,importBox,encode,decode,name:()=>myName}})();
+const publicBox=()=>box({title:'Herkesin sıralaması',note:'Herkese açık sürüm ayrı bir adreste. Orada yarışmak için önce Ayarlar > Kodu al ile ilerlemeni kopyala, sonra o adreste Kod ile yükle.',link:'https://sukruklnc042-beep.github.io/yercekimi-ustasi/'});
+return{on,publicBox,askName,exportBox,importBox,encode,decode,name:()=>myName}})();
