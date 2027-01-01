@@ -11,7 +11,7 @@ async function loadRank(){if(rank.state==='loading')return;if(!rank.db){rank.sta
   const num=v=>Math.max(0,Math.floor(+v||0)),week=!rank.db.weekly&&rank.tab==='w';
   let docs=q.docs.map(d=>({id:d.id,v:d.data()}));
   if(week)docs=docs.filter(d=>d.v.w===lbWeek()&&num(d.v.ws)>0).sort((a,c)=>num(c.v.ws)-num(a.v.ws)).map(d=>({id:d.id,v:{...d.v,s:d.v.ws}}));
-  rank.rows=docs.map(({id,v})=>{if(!rank.db.weekly&&typeof v.name==='string'&&v.name)rank.nicks[id]=v.name.slice(0,16);return{id,s:Math.min(TOTAL*3,num(v.s)),n:Math.min(TOTAL,num(v.n)),b:num(v.b)<BALLS.length?num(v.b):0}});
+  rank.rows=docs.map(({id,v})=>{if(!rank.db.weekly&&typeof v.name==='string'&&v.name)rank.nicks[id]=v.name.slice(0,16);return{id,s:Math.min(TOTAL*3,num(v.s)),n:Math.min(TOTAL,num(v.n)),b:num(v.b)<BALLS.length?num(v.b):0}}).filter(r=>!S.blocked.includes(r.id));
   try{const p=await rank.user.profiles(rank.rows.map(r=>r.id));for(const r of rank.rows)rank.names[r.id]=(rank.nicks[r.id]||p[r.id]?.name||'').slice(0,22)}catch(_){}
   rank.state='ok'}catch(_){rank.state='error'}}
 function openRank(){go('rank');rank.state='idle';page=0;loadRank()}
@@ -22,11 +22,13 @@ function drawRank(){const t=th();background();back();coinsBar();panel(110,58,140
  const row=(y,no,r,me)=>{panel(16,y,328,52,16,me?'#ffe2a8':t.row);txt(no,40,y+26,15,t.pin);drawBall(r.b,76,y+26,14);
   txt(me?'Sen':rank.names[r.id]||'Oyuncu',100,y+19,15,t.pin,'left',140);txt(`${r.n} bölüm`,100,y+37,11,t.pink,'left');starShape(322,y+26,9,'#ffb800');txt(r.s,306,y+27,16,t.pin,'right')};
  const note=s=>{panel(30,250,300,64,18);txt(s,180,282,13,t.pin,'center',276)};
+ if(WEB.declined()){note('Çevrimiçi özellikler kapalı');btn(120,330,120,40,'Aç',WEB.enable,'primary',14);return}
  if(rank.state!=='ok'){note(rank.state==='none'?'Sıralama için claude.ai hesabınla aç':rank.state==='error'?'Sıralama yüklenemedi':'Sıralama yükleniyor…');
   if(rank.state==='error')btn(120,330,120,40,'Tekrar dene',loadRank,'primary',14);return}
  const mine=rank.rows.findIndex(r=>r.id===rank.id),per=6,pages=Math.max(1,Math.ceil(rank.rows.length/per));page=Math.min(page,pages-1);
  if(!rank.rows.length)note('Henüz kimse yok. Bir bölüm bitir!');
- rank.rows.slice(page*per,page*per+per).forEach((r,k)=>row(142+k*58,page*per+k+1,r,r.id===rank.id));
+ rank.rows.slice(page*per,page*per+per).forEach((r,k)=>{row(142+k*58,page*per+k+1,r,r.id===rank.id);if(r.id!==rank.id&&rank.names[r.id])btn(16,142+k*58,328,52,'',()=>WEB.reportBox(r.id,rank.names[r.id]),null)});
+ if(rank.rows.some(r=>r.id!==rank.id))txt('Uygunsuz bir adı bildirmek için üstüne dokun',180,508,11,t.pink);
  const name=web?WEB.name():S.nick;
  btn(90,pages>1?540:560,180,38,name?`Adım: ${name}`:web?'Adını yaz, listeye gir':'Takma ad yaz',()=>WEB.askName(()=>{rank.state='idle'}),name?'neutral':'primary',13);
  if(pages>1){btn(60,590,60,34,'‹',()=>page=(page+pages-1)%pages,'neutral',20);txt(`${page+1}/${pages}`,180,607,13,t.pin);btn(240,590,60,34,'›',()=>page=(page+1)%pages,'neutral',20)}

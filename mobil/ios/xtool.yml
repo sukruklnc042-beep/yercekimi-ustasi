@@ -4,3 +4,4 @@ infoPath: Info.plist
 iconPath: simge.png
 resources:
   - www
+  - PrivacyInfo.xcprivacy
